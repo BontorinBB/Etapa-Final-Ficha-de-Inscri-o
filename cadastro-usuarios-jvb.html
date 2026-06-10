@@ -1,0 +1,646 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Cadastro de Usuários</title>
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1>Sistema de Cadastro de Usuários</h1>
+            <p>João Victor Bontorin</p>
+        </header>
+
+        <main>
+            <section>
+                <h2>Cadastrar Novo Usuário</h2>
+                <form id="formCadastro" action="#" method="post" novalidate>
+                    <div class="form-group">
+                        <label for="nome">Nome Completo <span style="color: red;">*</span></label>
+                        <input type="text" id="nome" name="nome" placeholder="Ex: Maria Oliveira">
+                        <small>Mínimo 3 caracteres</small>
+                        <span class="erro" id="erroNome"></span>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="email">E-mail <span style="color: red;">*</span></label>
+                        <input type="email" id="email" name="email">
+                        <span class="erro" id="erroEmail"></span>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="telefone">Telefone</label>
+                        <input type="tel" id="telefone" name="telefone" placeholder="(11) 99999-9999">
+                        <span class="erro" id="erroTelefone"></span>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="idade">Idade <span style="color: red;">*</span></label>
+                        <input type="number" id="idade" name="idade" min="18" max="120">
+                        <small>Mínimo 18 anos</small>
+                        <span class="erro" id="erroIdade"></span>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="perfil">Perfil <span style="color: red;">*</span></label>
+                        <select id="perfil" name="perfil">
+                            <option value="">Selecione</option>
+                            <option value="Administrador">Administrador</option>
+                            <option value="Editor">Editor</option>
+                            <option value="Visualizador">Visualizador</option>
+                        </select>
+                        <span class="erro" id="erroPerfil"></span>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="data">Data de Registro <span style="color: red;">*</span></label>
+                        <input type="date" id="data" name="data">
+                        <span class="erro" id="erroData"></span>
+                    </div>
+
+                    <!-- BLOCO CEP - Fetch API -->
+                    <div class="cep-bloco">
+                        <h3>Endereço</h3>
+                        <div class="form-group cep-row">
+                            <div class="cep-input-wrap">
+                                <label for="cep">CEP</label>
+                                <input type="text" id="cep" name="cep" placeholder="00000-000" maxlength="9">
+                                <span class="erro" id="erroCep"></span>
+                            </div>
+                            <button type="button" id="btnBuscarCep">Buscar</button>
+                        </div>
+                        <div id="cepLoader" class="cep-loader" style="display:none;">
+                            <span class="spinner"></span> Buscando endereço...
+                        </div>
+                        <div id="cepResultado" style="display:none;">
+                            <div class="form-group">
+                                <label for="logradouro">Logradouro</label>
+                                <input type="text" id="logradouro" name="logradouro" readonly>
+                            </div>
+                            <div class="endereco-linha">
+                                <div class="form-group">
+                                    <label for="bairro">Bairro</label>
+                                    <input type="text" id="bairro" name="bairro" readonly>
+                                </div>
+                                <div class="form-group">
+                                    <label for="cidade">Cidade</label>
+                                    <input type="text" id="cidade" name="cidade" readonly>
+                                </div>
+                                <div class="form-group form-group-uf">
+                                    <label for="uf">UF</label>
+                                    <input type="text" id="uf" name="uf" readonly>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    <!-- FIM BLOCO CEP -->
+
+                    <label style="display:flex; align-items:center; gap:8px; margin-bottom:8px;">
+                        <input type="checkbox" id="termos" style="width: auto;">
+                        Aceito os termos <span style="color: red;">*</span>
+                    </label>
+                    <span class="erro" id="erroTermos"></span>
+
+                    <div style="margin-top: 15px;">
+                        <button type="submit">Cadastrar</button>
+                        <button type="button" id="btnLimpar">Limpar</button>
+                    </div>
+                </form>
+            </section>
+
+            <section id="secaoTabela" style="display:none;">
+                <h2>Usuários Cadastrados <span id="contadorLabel" style="font-size:14px; color:#7f8c8d;"></span></h2>
+                <table>
+                    <thead>
+                        <tr>
+                            <th>#</th>
+                            <th>Nome</th>
+                            <th>E-mail</th>
+                            <th>Telefone</th>
+                            <th>Idade</th>
+                            <th>Perfil</th>
+                            <th>Data</th>
+                            <th>Endereço</th>
+                            <th>Ação</th>
+                        </tr>
+                    </thead>
+                    <tbody id="tabelaBody"></tbody>
+                </table>
+            </section>
+        </main>
+
+        <footer>
+            <p>Projeto Acadêmico - Cadastro de Usuários</p>
+        </footer>
+    </div>
+
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: Arial, sans-serif;
+            background: #f4f4f4;
+            padding: 20px;
+        }
+
+        .container {
+            max-width: 1000px;
+            margin: 0 auto;
+            background: white;
+            padding: 20px;
+            border-radius: 8px;
+        }
+
+        header {
+            background: #2c3e50;
+            color: white;
+            padding: 15px;
+            border-radius: 8px;
+            margin-bottom: 20px;
+            text-align: center;
+        }
+
+        section {
+            margin-bottom: 30px;
+        }
+
+        h2 {
+            margin-bottom: 15px;
+            color: #2c3e50;
+        }
+
+        form {
+            background: #ecf0f1;
+            padding: 20px;
+            border-radius: 8px;
+        }
+
+        .form-group {
+            margin-bottom: 15px;
+        }
+
+        label {
+            display: block;
+            margin-bottom: 5px;
+            font-weight: bold;
+        }
+
+        input, select {
+            width: 100%;
+            padding: 8px;
+            border: 1px solid #bdc3c7;
+            border-radius: 4px;
+        }
+
+        input.campo-erro, select.campo-erro {
+            border-color: red;
+        }
+
+        .erro {
+            color: red;
+            font-size: 12px;
+            display: none;
+        }
+
+        .erro.visivel {
+            display: block;
+        }
+
+        button {
+            background: #27ae60;
+            color: white;
+            padding: 10px 20px;
+            border: none;
+            border-radius: 4px;
+            cursor: pointer;
+            margin-right: 10px;
+        }
+
+        #btnLimpar {
+            background: #e74c3c;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+        }
+
+        th, td {
+            border: 1px solid #bdc3c7;
+            padding: 10px;
+            text-align: left;
+        }
+
+        th {
+            background: #34495e;
+            color: white;
+        }
+
+        tbody tr:nth-child(even) {
+            background: #f9f9f9;
+        }
+
+        .btn-remover {
+            background: #e74c3c;
+            color: white;
+            border: none;
+            padding: 5px 12px;
+            border-radius: 4px;
+            cursor: pointer;
+            font-size: 13px;
+        }
+
+        .btn-remover:hover {
+            background: #c0392b;
+        }
+
+        footer {
+            text-align: center;
+            padding: 15px;
+            background: #2c3e50;
+            color: white;
+            border-radius: 8px;
+            margin-top: 20px;
+        }
+
+        small {
+            font-size: 11px;
+            color: #7f8c8d;
+        }
+
+        /* --- Estilos do bloco CEP --- */
+        .cep-bloco {
+            background: #dfe6e9;
+            border-left: 4px solid #2980b9;
+            padding: 15px;
+            border-radius: 6px;
+            margin-bottom: 20px;
+        }
+
+        .cep-bloco h3 {
+            color: #2c3e50;
+            margin-bottom: 12px;
+            font-size: 15px;
+        }
+
+        .cep-row {
+            display: flex;
+            align-items: flex-end;
+            gap: 10px;
+            margin-bottom: 10px;
+        }
+
+        .cep-input-wrap {
+            flex: 1;
+        }
+
+        .cep-input-wrap input {
+            width: 100%;
+        }
+
+        #btnBuscarCep {
+            background: #2980b9;
+            padding: 8px 16px;
+            margin: 0;
+            white-space: nowrap;
+            height: 36px;
+        }
+
+        #btnBuscarCep:hover {
+            background: #1f6391;
+        }
+
+        #btnBuscarCep:disabled {
+            background: #95a5a6;
+            cursor: not-allowed;
+        }
+
+        .cep-loader {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            font-size: 13px;
+            color: #555;
+            margin-bottom: 10px;
+        }
+
+        .spinner {
+            width: 14px;
+            height: 14px;
+            border: 2px solid #bdc3c7;
+            border-top-color: #2980b9;
+            border-radius: 50%;
+            display: inline-block;
+            animation: girar 0.7s linear infinite;
+        }
+
+        @keyframes girar {
+            to { transform: rotate(360deg); }
+        }
+
+        .endereco-linha {
+            display: flex;
+            gap: 10px;
+        }
+
+        .endereco-linha .form-group {
+            flex: 1;
+        }
+
+        .form-group-uf {
+            flex: 0 0 70px !important;
+        }
+
+        input[readonly] {
+            background: #f0f3f4;
+            color: #555;
+            cursor: default;
+        }
+    </style>
+
+    <script>
+        var usuarios = [];
+        var proximoId = 1;
+
+        var form          = document.getElementById('formCadastro');
+        var btnLimpar     = document.getElementById('btnLimpar');
+        var tabelaBody    = document.getElementById('tabelaBody');
+        var secaoTabela   = document.getElementById('secaoTabela');
+        var contadorLabel = document.getElementById('contadorLabel');
+
+        var campoNome     = document.getElementById('nome');
+        var campoEmail    = document.getElementById('email');
+        var campoTelefone = document.getElementById('telefone');
+        var campoIdade    = document.getElementById('idade');
+        var campoPerfil   = document.getElementById('perfil');
+        var campoData     = document.getElementById('data');
+        var campoTermos   = document.getElementById('termos');
+
+        var campoCep        = document.getElementById('cep');
+        var campoLogradouro = document.getElementById('logradouro');
+        var campoBairro     = document.getElementById('bairro');
+        var campoCidade     = document.getElementById('cidade');
+        var campoUF         = document.getElementById('uf');
+        var btnBuscarCep    = document.getElementById('btnBuscarCep');
+        var cepLoader       = document.getElementById('cepLoader');
+        var cepResultado    = document.getElementById('cepResultado');
+
+        // ---- Máscara de CEP ----
+        campoCep.addEventListener('input', function () {
+            var val = this.value.replace(/\D/g, '');
+            if (val.length > 5) {
+                val = val.substring(0, 5) + '-' + val.substring(5, 8);
+            }
+            this.value = val;
+        });
+
+        // ---- Busca de CEP via Fetch API (ViaCEP) ----
+        function buscarCep() {
+            var cep = campoCep.value.replace(/\D/g, '');
+            var erroCep = document.getElementById('erroCep');
+
+            erroCep.textContent = '';
+            erroCep.classList.remove('visivel');
+
+            if (cep.length !== 8) {
+                erroCep.textContent = 'Informe um CEP com 8 dígitos.';
+                erroCep.classList.add('visivel');
+                return;
+            }
+
+            btnBuscarCep.disabled = true;
+            cepLoader.style.display = 'flex';
+            cepResultado.style.display = 'none';
+
+            fetch('https://viacep.com.br/ws/' + cep + '/json/')
+                .then(function (resposta) {
+                    if (!resposta.ok) {
+                        throw new Error('Erro na requisição');
+                    }
+                    return resposta.json();
+                })
+                .then(function (dados) {
+                    cepLoader.style.display = 'none';
+                    btnBuscarCep.disabled = false;
+
+                    if (dados.erro) {
+                        erroCep.textContent = 'CEP não encontrado.';
+                        erroCep.classList.add('visivel');
+                        return;
+                    }
+
+                    campoLogradouro.value = dados.logradouro || '';
+                    campoBairro.value     = dados.bairro     || '';
+                    campoCidade.value     = dados.localidade || '';
+                    campoUF.value         = dados.uf         || '';
+
+                    cepResultado.style.display = 'block';
+                })
+                .catch(function () {
+                    cepLoader.style.display = 'none';
+                    btnBuscarCep.disabled = false;
+                    erroCep.textContent = 'Não foi possível buscar o CEP. Verifique sua conexão.';
+                    erroCep.classList.add('visivel');
+                });
+        }
+
+        btnBuscarCep.addEventListener('click', buscarCep);
+
+        campoCep.addEventListener('keydown', function (e) {
+            if (e.key === 'Enter') {
+                e.preventDefault();
+                buscarCep();
+            }
+        });
+
+        // ---- Funções originais ----
+        function definirErro(campo, idErro, mensagem) {
+            var spanErro = document.getElementById(idErro);
+            if (mensagem) {
+                campo.classList.add('campo-erro');
+                spanErro.textContent = mensagem;
+                spanErro.classList.add('visivel');
+            } else {
+                campo.classList.remove('campo-erro');
+                spanErro.textContent = '';
+                spanErro.classList.remove('visivel');
+            }
+        }
+
+        function formatarData(iso) {
+            var partes = iso.split('-');
+            return partes[2] + '/' + partes[1] + '/' + partes[0];
+        }
+
+        function atualizarContador() {
+            var total = usuarios.length;
+            contadorLabel.textContent = '(' + total + ' cadastrado' + (total !== 1 ? 's' : '') + ')';
+        }
+
+        function nomeValido(nome) {
+            if (nome.length < 3) return false;
+            for (var i = 0; i < nome.length; i++) {
+                var c = nome[i];
+                var letra = (c >= 'a' && c <= 'z') || (c >= 'A' && c <= 'Z') || c === ' ';
+                var acentuada = c.normalize('NFD') !== c;
+                if (!letra && !acentuada) return false;
+            }
+            return true;
+        }
+
+        function validarFormulario() {
+            var valido = true;
+
+            var nome = campoNome.value.trim();
+            if (!nomeValido(nome)) {
+                definirErro(campoNome, 'erroNome', 'Informe um nome válido (mín. 3 letras, sem números).');
+                valido = false;
+            } else {
+                definirErro(campoNome, 'erroNome', '');
+            }
+
+            var email = campoEmail.value.trim();
+            if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
+                definirErro(campoEmail, 'erroEmail', 'Informe um e-mail válido.');
+                valido = false;
+            } else {
+                definirErro(campoEmail, 'erroEmail', '');
+            }
+
+            var tel = campoTelefone.value.trim();
+            if (tel !== '' && !/^\(\d{2}\)\s?\d{4,5}-?\d{4}$/.test(tel)) {
+                definirErro(campoTelefone, 'erroTelefone', 'Formato esperado: (11) 99999-9999');
+                valido = false;
+            } else {
+                definirErro(campoTelefone, 'erroTelefone', '');
+            }
+
+            var idade = parseInt(campoIdade.value);
+            if (isNaN(idade) || idade < 18 || idade > 120) {
+                definirErro(campoIdade, 'erroIdade', 'Informe uma idade entre 18 e 120.');
+                valido = false;
+            } else {
+                definirErro(campoIdade, 'erroIdade', '');
+            }
+
+            if (campoPerfil.value === '') {
+                definirErro(campoPerfil, 'erroPerfil', 'Selecione um perfil.');
+                valido = false;
+            } else {
+                definirErro(campoPerfil, 'erroPerfil', '');
+            }
+
+            if (campoData.value === '') {
+                definirErro(campoData, 'erroData', 'Informe a data de registro.');
+                valido = false;
+            } else {
+                definirErro(campoData, 'erroData', '');
+            }
+
+            var erroTermos = document.getElementById('erroTermos');
+            if (!campoTermos.checked) {
+                erroTermos.textContent = 'Você precisa aceitar os termos.';
+                erroTermos.classList.add('visivel');
+                valido = false;
+            } else {
+                erroTermos.textContent = '';
+                erroTermos.classList.remove('visivel');
+            }
+
+            return valido;
+        }
+
+        function adicionarUsuario() {
+            var endereco = '';
+            if (campoCidade.value) {
+                endereco = campoCidade.value + '/' + campoUF.value;
+                if (campoBairro.value) {
+                    endereco = campoBairro.value + ' - ' + endereco;
+                }
+            }
+
+            var usuario = {
+                id:        proximoId++,
+                nome:      campoNome.value.trim(),
+                email:     campoEmail.value.trim(),
+                telefone:  campoTelefone.value.trim() || '—',
+                idade:     parseInt(campoIdade.value),
+                perfil:    campoPerfil.value,
+                data:      campoData.value,
+                endereco:  endereco || '—'
+            };
+
+            usuarios.push(usuario);
+
+            var tr = document.createElement('tr');
+            tr.setAttribute('id', 'linha-' + usuario.id);
+            tr.innerHTML =
+                '<td>' + usuario.id + '</td>' +
+                '<td>' + usuario.nome + '</td>' +
+                '<td>' + usuario.email + '</td>' +
+                '<td>' + usuario.telefone + '</td>' +
+                '<td>' + usuario.idade + '</td>' +
+                '<td>' + usuario.perfil + '</td>' +
+                '<td>' + formatarData(usuario.data) + '</td>' +
+                '<td>' + usuario.endereco + '</td>' +
+                '<td><button class="btn-remover" onclick="removerUsuario(' + usuario.id + ')">Remover</button></td>';
+
+            tabelaBody.appendChild(tr);
+            secaoTabela.style.display = 'block';
+            atualizarContador();
+        }
+
+        function removerUsuario(id) {
+            usuarios = usuarios.filter(function(u) {
+                return u.id !== id;
+            });
+
+            var linha = document.getElementById('linha-' + id);
+            if (linha) {
+                tabelaBody.removeChild(linha);
+            }
+
+            if (usuarios.length === 0) {
+                secaoTabela.style.display = 'none';
+            }
+
+            atualizarContador();
+        }
+
+        form.addEventListener('submit', function(evento) {
+            evento.preventDefault();
+            if (validarFormulario()) {
+                adicionarUsuario();
+                form.reset();
+                cepResultado.style.display = 'none';
+            }
+        });
+
+        btnLimpar.addEventListener('click', function() {
+            form.reset();
+
+            var todosCampos = [campoNome, campoEmail, campoTelefone, campoIdade, campoPerfil, campoData];
+            todosCampos.forEach(function(campo) {
+                campo.classList.remove('campo-erro');
+            });
+
+            var erros = document.querySelectorAll('.erro');
+            erros.forEach(function(span) {
+                span.textContent = '';
+                span.classList.remove('visivel');
+            });
+
+            campoLogradouro.value = '';
+            campoBairro.value     = '';
+            campoCidade.value     = '';
+            campoUF.value         = '';
+            cepResultado.style.display = 'none';
+        });
+    </script>
+</body>
+</html>
